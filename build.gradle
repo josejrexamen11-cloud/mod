@@ -1,7 +1,7 @@
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.14.9'
 }
-group = 'dev.vk12'
+group = 'dev.vk11'
 version = '0.1.0'
 repositories { mavenCentral() }
 dependencies {
