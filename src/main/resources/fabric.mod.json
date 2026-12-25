@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "vk12",
+  "id": "vk11",
   "version": "0.1.0",
-  "name": "VK12",
-  "description": "Experimental Vulkan 1.2 renderer scaffold; no rendering backend yet.",
+  "name": "VK11",
+  "description": "Experimental Vulkan 1.1.177 renderer scaffold; no rendering backend yet.",
   "environment": "client",
   "license": "GPL-3.0",
   "depends": { "fabricloader": ">=0.18.4", "minecraft": "1.21.11", "java": ">=21" }
