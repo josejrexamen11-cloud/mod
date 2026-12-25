@@ -3,8 +3,9 @@
   "id": "vk11",
   "version": "0.1.0",
   "name": "VK11",
-  "description": "Experimental Vulkan 1.1.177 renderer scaffold; no rendering backend yet.",
+  "description": "Experimental Vulkan 1.1.177 renderer scaffold; device discovery only; no rendering backend.",
   "environment": "client",
+  "entrypoints": { "client": ["dev.vk11.Vk11Client"] },
   "license": "GPL-3.0",
   "depends": { "fabricloader": ">=0.18.4", "minecraft": "1.21.11", "java": ">=21" }
 }
