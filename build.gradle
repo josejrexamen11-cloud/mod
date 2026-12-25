@@ -8,7 +8,8 @@ dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.18.4'
-    compileOnly 'org.lwjgl:lwjgl-vulkan:3.3.3'
+    implementation 'org.lwjgl:lwjgl-vulkan:3.3.3'
+    include 'org.lwjgl:lwjgl-vulkan:3.3.3'
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
