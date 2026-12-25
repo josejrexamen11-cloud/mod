@@ -14,6 +14,30 @@ public final class Vk11Client implements ClientModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger("vk11");
     public static final int TARGET = VK_MAKE_VERSION(1, 1, 177);
 
+    private static boolean tryDevice(VkPhysicalDevice physical, MemoryStack stack) {
+        IntBuffer count = stack.ints(0);
+        vkGetPhysicalDeviceQueueFamilyProperties(physical, count, null);
+        if (count.get(0) == 0) return false;
+        VkQueueFamilyProperties.Buffer families = VkQueueFamilyProperties.calloc(count.get(0), stack);
+        vkGetPhysicalDeviceQueueFamilyProperties(physical, count, families);
+        for (int i = 0; i < count.get(0); i++) {
+            if (families.get(i).queueCount() == 0 || (families.get(i).queueFlags() & VK_QUEUE_GRAPHICS_BIT) == 0) continue;
+            VkDeviceQueueCreateInfo.Buffer queues = VkDeviceQueueCreateInfo.calloc(1, stack);
+            queues.get(0).sType(VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO).queueFamilyIndex(i).pQueuePriorities(stack.floats(1.0f));
+            VkDeviceCreateInfo info = VkDeviceCreateInfo.calloc(stack).sType(VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO).pQueueCreateInfos(queues);
+            PointerBuffer out = stack.mallocPointer(1);
+            int result = vkCreateDevice(physical, info, null, out);
+            if (result != VK_SUCCESS) { LOG.warn("Device creation failed: {}", result); continue; }
+            VkDevice device = new VkDevice(out.get(0), physical, info);
+            try {
+                vkGetDeviceQueue(device, i, 0, out);
+                LOG.info("Created Vulkan graphics device and queue (family {})", i);
+            } finally { vkDestroyDevice(device, null); }
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public void onInitializeClient() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -49,6 +73,7 @@ public final class Vk11Client implements ClientModInitializer {
                     int v = props.apiVersion();
                     LOG.info("Vulkan device: {} ({}.{}.{})", props.deviceNameString(),
                         VK_VERSION_MAJOR(v), VK_VERSION_MINOR(v), VK_VERSION_PATCH(v));
+                    if (tryDevice(new VkPhysicalDevice(devices.get(i), instance), stack)) break;
                 }
             } finally {
                 vkDestroyInstance(instance, null);
